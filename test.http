@@ -1,5 +1,7 @@
+POST http://localhost:3000/arrivi/articolo
 Content-Type: application/json
 
-[{
-    "nome_categoria":"PC"
-}]
+{
+    "id_arrivo":"36",
+    "quantita":30
+}

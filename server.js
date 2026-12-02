@@ -141,12 +141,11 @@ app.post('/modello', async (req, res) => {
     } catch (error) {
         if (error.code = "23505") {
             return res.status(409).json({
-                message: MESSAGES.MODEL_EXISTING,
                 error: error.detail
             })
         }
         console.error(error);
-        res.status(500).json({ error: error.message });
+        res.status(500).json({prova:"marco2", error: error.message });
     }
 })
 
@@ -205,6 +204,60 @@ app.post('/articolo', async (req, res) => {
             });
         }
         console.error(error);
+        res.status(500).json({ error: error.message });
+    }
+})
+app.get('/articolo', async(req,res) =>{
+        const id_articolo = req.query.id_articolo
+        try {
+            if(id_articolo){
+             const result = await pool.query(
+                 `SELECT m.nome_modello, c.nome_categoria, s.nome_sottocategoria, r.mittente, a.id from articolo a
+                 inner join arrival r on r.id_arrivo = a.id_arrivo
+                 inner join modello m on m.id_modello = r.id_modello
+                 inner join categoria c on c.id = m.id_categoria
+                 left join sottocategoria s on s.id = m.id_sottocategoria
+                 WHERE a.id= $1`, [id_articolo]
+             )
+             res.json(result.rows[0]);
+         } else {
+             const result = await pool.query(
+                 `SELECT m.nome_modello, c.nome_categoria, s.nome_sottocategoria, r.mittente, a.id from articolo a
+                 inner join arrival r on r.id_arrivo = a.id_arrivo
+                 inner join modello m on m.id_modello = r.id_modello
+                 inner join categoria c on c.id = m.id_categoria
+                 left join sottocategoria s on s.id = m.id_sottocategoria
+                 WHERE a.stato ='DA_INVENTARIARE'`
+             )
+             res.json(result.rows);
+         }
+        } catch (error) {
+                res.status(500).json({prova:"marco2", error: error.message });
+        }
+})
+
+app.put('/articolo/:id', async (req, res) => {
+    id = req.params.id;
+    articolo = req.body
+
+    try {
+        await pool.query(
+            `UPDATE articolo 
+            SET num_inv = $1, 
+            num_seriale = $2,
+            stato = $3
+            WHERE id = $4 RETURNING *`,
+            [
+                articolo.num_inv,
+                articolo.num_seriale,
+                articolo.stato,
+                id
+            ])
+        return res.status(200).json({
+            message: MESSAGES.ARTICLE_UPDATED
+        })
+
+    } catch (error) {
         res.status(500).json({ error: error.message });
     }
 })
@@ -295,7 +348,7 @@ app.post('/sottocategoria', async (req, res) => {
     }
 })
 
-/*ARRIVI*/
+/*ARRIVI****************************************/
 app.get('/arrivi/modello', async (req, res) => {
     try {
         const result = await pool.query(
@@ -316,26 +369,6 @@ app.get('/arrivi/modello', async (req, res) => {
     }
 })
 
-app.get('/arrivi/modello', async (req, res) => {
-    try {
-        const result = await pool.query(
-            `SELECT  m.*,
-                c.nome_categoria,
-                s.nome_sottocategoria
-                    FROM modello m
-                    INNER JOIN categoria c
-                    ON m.id_categoria = c.id
-                    LEFT JOIN sottocategoria s
-                    ON m.id_sottocategoria = s.id
-                    ORDER BY c.nome_categoria, m.nome_modello`)
-
-                    res.json(result.rows)
-                    res.status(201).json({ message: MESSAGES.GETLISTAMODELLIARRIVI, result: result.rows });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: error.message });
-    }
-})
 app.post('/arrivi', async (req, res) => {
     const arrival = req.body;
     try {
@@ -348,15 +381,42 @@ app.post('/arrivi', async (req, res) => {
                     VALUES ($1, $2, $3, $4) RETURNING *`,[arrival.id_modello, arrival.data_creation, 
                     arrival.quantita, arrival.mittente])
         
-        res.status(201).json({
-            message: MESSAGES.SOTTOCATEGORIA_CREATED
-        })            
+        res.json(result.rows[0])            
     } catch (error) {
          console.error(error);
         res.status(500).json({ error: error.message });
     }
 })
 
+app.post('/arrivi/articolo/:q', async(req,res) => {
+    const quantita = req.params.q
+    const articolo = req.body;
+try {
+    const result = await pool.query(
+        `INSERT INTO ARTICOLO(id_arrivo,stato)
+                SELECT $1,'DA_INVENTARIARE'
+                FROM generate_series(1,$2::integer) RETURNING *`,[
+                        articolo.id_arrivo, quantita])
+
+        res.json(result.rows)
+} catch (error) {
+     res.status(500).json({ error: error.message });
+}
+})
+
+/*****************************HOME */
+/* app.get('/homelist', async (req, res) => {
+    id = req.query.id;
+    try {
+        const result = await pool.query(
+            'SELECT * FROM modello WHERE id_modello = $1', [id]
+        )
+        res.json(result.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error.message });
+    }
+}) */
 app.listen(3000, () => {
     console.log(MESSAGES.SERVER_STARTED)
 })
