@@ -212,7 +212,7 @@ app.get('/articolo', async(req,res) =>{
         try {
             if(id_articolo){
              const result = await pool.query(
-                 `SELECT m.nome_modello, c.nome_categoria, s.nome_sottocategoria, r.mittente, a.id from articolo a
+                 `SELECT m.nome_modello, c.nome_categoria, s.nome_sottocategoria, r.fornitore, a.id from articolo a
                  inner join arrival r on r.id_arrivo = a.id_arrivo
                  inner join modello m on m.id_modello = r.id_modello
                  inner join categoria c on c.id = m.id_categoria
@@ -222,7 +222,7 @@ app.get('/articolo', async(req,res) =>{
              res.json(result.rows[0]);
          } else {
              const result = await pool.query(
-                 `SELECT m.nome_modello, c.nome_categoria, s.nome_sottocategoria, r.mittente, a.id from articolo a
+                 `SELECT m.nome_modello, c.nome_categoria, s.nome_sottocategoria, r.fornitore, a.id from articolo a
                  inner join arrival r on r.id_arrivo = a.id_arrivo
                  inner join modello m on m.id_modello = r.id_modello
                  inner join categoria c on c.id = m.id_categoria
@@ -377,9 +377,9 @@ app.post('/arrivi', async (req, res) => {
                     id_modello,
                     data_creation,
                     quantita,
-                    mittente)   
+                    fornitore)   
                     VALUES ($1, $2, $3, $4) RETURNING *`,[arrival.id_modello, arrival.data_creation, 
-                    arrival.quantita, arrival.mittente])
+                    arrival.quantita, arrival.fornitore])
         
         res.json(result.rows[0])            
     } catch (error) {
