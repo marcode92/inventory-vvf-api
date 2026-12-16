@@ -1,9 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db/db')
-const MESSAGES = require('../constants/messages');
 
-router.get('/arrivi/modello', async (req, res) => {
+router.get('/modello', async (req, res) => {
     try {
         const result = await pool.query(
             `SELECT  m.*,
@@ -23,7 +22,7 @@ router.get('/arrivi/modello', async (req, res) => {
     }
 })
 
-router.post('/arrivi', async (req, res) => {
+router.post('/', async (req, res) => {
     const arrival = req.body;
     try {
         const result = await pool
@@ -42,7 +41,7 @@ router.post('/arrivi', async (req, res) => {
     }
 })
 
-router.post('/arrivi/articolo/:q', async (req, res) => {
+router.post('/articolo/:q', async (req, res) => {
     const quantita = req.params.q
     const articolo = req.body;
     try {

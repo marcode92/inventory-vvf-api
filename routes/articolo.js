@@ -3,7 +3,7 @@ const router = express.Router();
 const pool = require('../db/db')
 const MESSAGES = require('../constants/messages');
 
-router.get('/articolo', async (req, res) => {
+router.get('/', async (req, res) => {
     const id_articolo = req.query.id_articolo
     try {
         if (id_articolo) {
@@ -34,40 +34,36 @@ router.get('/articolo', async (req, res) => {
 })
 
 router.get('/lista_articoli', async (req, res) => {
-    const nome_modello = req.query.nome_modello
-    const nome_categoria = req.query.nome_categoria
-    const nome_sottocategoria = req.query.nome_sottocategoria
-    const stato = req.query.stato
+    const id_modello = req.query.nome_modello
+    const check = req.query.check
     try {
+        if(check === 'false'){
         const result = await pool.query(
-            `SELECT m.nome_modello,
-                c.nome_categoria,
-                s.nome_sottocategoria,
-                a.stato,
-                COUNT(*)::INTEGER AS quantita
+            `SELECT *
                 FROM articolo a
                 JOIN arrival ar ON a.id_arrivo = ar.id_arrivo
-                JOIN modello m ON ar.id_modello = m.id_modello
-                JOIN categoria c ON m.id_categoria = c.id
-                INNER JOIN sottocategoria s ON m.id_sottocategoria = s.id
-                WHERE m.nome_modello=$1 and a.stato <> 'DA_INVENTARIARE'
-				
-                GROUP BY
-                    m.id_modello,
-                    m.nome_modello,
-                    c.nome_categoria,
-                    s.nome_sottocategoria,
-					a.stato`, [nome_modello,nome_categoria,nome_sottocategoria]
+                WHERE ar.id_modello=$1 and ( a.stato = 'ASSEGNATO' or a.stato = 'MAGAZZINO')`, 
+                [id_modello]
         )
-
         res.json(result.rows);
+      } else {
+        const result = await pool.query(
+            `SELECT *
+                FROM articolo a
+                JOIN arrival ar ON a.id_arrivo = ar.id_arrivo
+                WHERE ar.id_modello=$1 and (a.stato = 'MAGAZZINO')`, 
+                [id_modello]
+        )
+        res.json(result.rows);
+      }
+
 
     } catch (error) {
         res.status(500).json({ prova: "marco2", error: error.message });
     }
 })
 
-router.put('/articolo/:id', async (req, res) => {
+router.put('/:id', async (req, res) => {
     id = req.params.id;
     articolo = req.body
 

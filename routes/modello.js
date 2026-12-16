@@ -15,6 +15,22 @@ router.get('/', async (req, res) => {
     }
 })
 
+router.get('/filter/:id_categ/:id_sottocateg', async (req, res) => {
+    id_categ = req.params.id_categ
+    id_sottocateg = req.params.id_sottocateg
+    try {
+        const result = await pool.query(
+            `SELECT m.*
+                FROM modello m
+                WHERE m.id_categoria=$1 and m.id_sottocategoria=$2`,[id_categ,id_sottocateg]
+        )
+        res.json(result.rows);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: error.message });
+    }
+})
+
 router.get('/nome_modello/:nome_modello', async (req, res) => {
     nome_modello = req.params.nome_modello;
     try {
