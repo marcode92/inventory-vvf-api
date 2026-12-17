@@ -34,7 +34,7 @@ router.get('/', async (req, res) => {
 })
 
 router.get('/lista_articoli', async (req, res) => {
-    const id_modello = req.query.nome_modello
+    const id_modello = req.query.id_modello
     const check = req.query.check
     try {
         if(check === 'false'){
